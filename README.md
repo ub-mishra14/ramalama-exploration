@@ -1,5 +1,34 @@
 # RamaLama Installation - Outreachy
 
+## Table of Contents
+
+- [Overview](#overview)
+- [System Setup](#system-setup)
+- [Step 1 — Installing RamaLama](#step-1--installing-ramalama)
+- [Step 2 — Verifying the Installation](#step-2--verifying-the-installation)
+
+- [Model 1: granite:2b via Ollama Transport](#model-1-granite2b-via-ollama-transport)
+  - [Pulling the Model](#pulling-the-model)
+  - [Running the Model](#running-the-model)
+
+- [Model 2: merlinite:7b via HuggingFace Transport](#model-2-merlinite7b-via-huggingface-transport)
+  - [Pulling the Model](#pulling-the-model-1)
+  - [Running the Model](#running-the-model-1)
+
+- [Model 3: tinyllama via OCI Registry Transport](#model-3-tinyllama-via-oci-registry-transport)
+
+- [Solution - Trying Model: tinyllama via HuggingFace Transport](#solution---trying-model-tinyllama-via-huggingface-transport)
+
+- [Model 4: gemma3:12b via HuggingFace Transport](#model-4-gemma312b-via-huggingface-transport)
+  - [Attempt with `ramalama run`](#attempt-with-ramalama-run)
+  - [Solution: Using `--nocontainer`](#solution-using---nocontainer)
+  - [Solution: Using `ramalama serve`](#solution-using-ramalama-serve)
+
+- [Comparison Table](#comparison-table)
+- [Models Assemble!](#models-assemble)
+- [Key Findings](#key-findings)
+- [Conclusion](#conclusion)
+
 ## Overview
 
 - In this task I will be installing Ramalama on my system to understand how it can be used to run different AI models locally.
@@ -31,7 +60,7 @@
 sudo dnf install ramalama
 ```
 
-![Installation](installed-ramalama.jpeg)
+![Installation](./assests/installed-ramalama.jpeg)
 
 ---
 
@@ -49,7 +78,7 @@ ramalama version
 ramalama version 0.17.1
 ```
 
-![Version Output](-version.jpeg)
+![Version Output](./assests/-version.jpeg)
 
 **Command:**
 
@@ -59,7 +88,7 @@ ramalama info
 
 **Output:**
 
-![Info Output](info-ramalama.jpeg)
+![Info Output](./assests/info-ramalama.jpeg)
 
 **What is found from `ramalama info`:**
 
@@ -79,7 +108,7 @@ ramalama pull ollama://granite3.1-dense:2b
 
 - Successfully downloaded but took a bit time because it was of 1.46GB in size.
 
-![Granite Pull](granite-pull.jpeg)
+![Granite Pull](./assests/granite-pull.jpeg)
 
 ### Running the Model
 
@@ -89,7 +118,7 @@ ramalama pull ollama://granite3.1-dense:2b
 ramalama run granite:2b "What are the Four Foundations of the Fedora project?"
 ```
 
-![Granite Run](granite-run.jpeg)
+![Granite Run](./assests/granite-run.jpeg)
 
 **Analysis:**
 
@@ -112,7 +141,7 @@ ramalama pull huggingface://instructlab/merlinite-7b-lab-GGUF/merlinite-7b-lab-Q
 - This is a heavy model, the size was 4.07GB so it took a while to download.
 - But Ramalama made it simple through a one-line command.
 
-![Merlinite Pull](merlinite-pull.jpeg)
+![Merlinite Pull](./assests/merlinite-pull.jpeg)
 
 ### Running the Model
 
@@ -127,11 +156,11 @@ ramalama run merlinite "What is the role of RPM packaging in the Fedora project?
 - At the run command the model went into looping, generating lots of question repeatedly instead of answering mine.
 - This hallucination was controlled by the `--temp 0` flag.
 
-![Merlinite Run](merlinite-run-looping.jpeg)
+![Merlinite Run](./assests/merlinite-run-looping.jpeg)
 
 **The `--temp` flag** makes the model fully deterministic by setting it to 0.
 
-![Merlinite Run](flag--temp-in-merlinite.jpeg)
+![Merlinite Run](./assests/flag--temp-in-merlinite.jpeg)
 
 **Analysis:**
 
@@ -155,7 +184,7 @@ This pull showed two Errors:
 - Unable to copy source from docker.
 - Unauthorized error
 
-![OCI Error](tiny-oci-unauthorized.jpeg)
+![OCI Error](./assests/tiny-oci-unauthorized.jpeg)
 
 **Analysis:**
 
@@ -174,7 +203,7 @@ ramalama pull tinyllama
 ramalama run tinyllama "What are the Four Foundations of the Fedora project?"
 ```
 
-![TinyLlama Run](tinyllama-pull-run.jpeg)
+![TinyLlama Run](./assests/tinyllama-pull-run.jpeg)
 
 **Analysis:**
 
@@ -189,7 +218,7 @@ ramalama run tinyllama "What are the Four Foundations of the Fedora project?"
 - This was the largest size of model I tested( size was 7.59GB)
 - Used the pull command to download it and it took way too much time.
 
-![Gemma Timed out](gemma-pull.jpeg)
+![Gemma Timed out](./assests/gemma-pull.jpeg)
 
 ### Attempt with `ramalama run`
 
@@ -205,7 +234,7 @@ ramalama run gemma3:12b "What are the Four Foundations of the Fedora project?"
 It showed timed out error as shown in the screenshot:
 ```
 
-![Gemma Timed out](gemma-run-timeout.jpeg)
+![Gemma Timed out](./assests/gemma-run-timeout.jpeg)
 
 **Analysis:**
 
@@ -213,9 +242,9 @@ It showed timed out error as shown in the screenshot:
 - Got to know that it loaded successfully but took more than 20 seconds through the container logs(`podman logs`).
 - By running `podman logs` on the container, Ramalama detected my GPU via vulkan.
 
-![Gemma Logs](gemma-logs-vulkan.jpeg)
+![Gemma Logs](./assests/gemma-logs-vulkan.jpeg)
 
-![Gemma Logs](gemma-loaded-success.jpeg)
+![Gemma Logs](./assests/gemma-loaded-success.jpeg)
 
 ### Solution: Using `--nocontainer`
 
@@ -232,7 +261,7 @@ ramalama --nocontainer run gemma3:12b "What are the Four Foundations of the Fedo
 - Failed because `llama-server` was not found locally.
 - Tried to bypass but failed.
 
-![No Container Error](-nocontainer-error.jpeg)
+![No Container Error](./assests/-nocontainer-error.jpeg)
 
 ### Solution: Using `ramalama serve`
 
@@ -244,7 +273,7 @@ Instead of using the `run` command we are going to use the `serve`, because `ram
 ramalama serve gemma3:12b
 ```
 
-![Gemma AsServer](gemma-asServer.jpeg)
+![Gemma AsServer](./assests/gemma-asServer.jpeg)
 
 We are going to use two terminals one as server and another one as client, I have done this while making a multithreaded server when I studied the concept of multithreading in OS(Operating Systems).
 
@@ -259,11 +288,22 @@ curl http://127.0.0.1:8134/v1/chat/completions \
 
 **Result:**
 
-- It took time but responded to the curl request and provided a detailed answer for the four foundations of fedora.
-- Can be used for getting detailed response for any questions.
+- It took time but responded to the curl request and provided a partially correct answer for the four foundations of fedora.
+- Can be used for getting detailed response to any questions.
 - This was my key learning and it was good to practice some previous learnings.
 
-![Gemma Serve Response](server-response.jpeg)
+![Gemma Serve Response](./assests/server-response.jpeg)
+
+---
+
+## Comparison Table
+
+| Model         | Size   | Transport    | Correct?     | Quality                  |
+|--------------|--------|--------------|--------------|--------------------------|
+| granite:2b   | 1.46GB | Ollama       | No         | Confident but wrong      |
+| merlinite:7b | 4.07GB | HuggingFace  | Yes       | Accurate with `--temp 0` |
+| tinyllama    | 0.46GB | HuggingFace  | No         | Fast but shallow         |
+| gemma3:12b   | 7.59GB | HuggingFace  | Partial    | Slow but halfway correct    |
 
 ---
 
@@ -275,7 +315,7 @@ curl http://127.0.0.1:8134/v1/chat/completions \
 ramalama list
 ```
 
-![RamaLama List](models-assemble.jpeg)
+![RamaLama List](./assests/models-assemble.jpeg)
 
 ---
 
