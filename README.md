@@ -240,7 +240,7 @@ It showed timed out error as shown in the screenshot:
 
 - This run got health check timeout.
 - Got to know that it loaded successfully but took more than 20 seconds through the container logs(`podman logs`).
-- By running `podman logs` on the container, Ramalama detected my GPU via vulkan.
+- By running `podman logs` on the container, I got to know that Ramalama detected my GPU via Vulkan.
 
 ![Gemma Logs](./assests/gemma-logs-vulkan.jpeg)
 
@@ -265,7 +265,7 @@ ramalama --nocontainer run gemma3:12b "What are the Four Foundations of the Fedo
 
 ### Solution: Using `ramalama serve`
 
-Instead of using the `run` command we are going to use the `serve`, because `ramalama run` got timed out during the health check before the model loaded.
+Instead of using the `ramalama run` command we are going to use the `ramalama serve`, because `ramalama run` got timed out during the health check before the model loaded.
 
 **Command: for the First terminal**
 
@@ -289,7 +289,8 @@ curl http://127.0.0.1:8134/v1/chat/completions \
 **Result:**
 
 - It took time but responded to the curl request and provided a partially correct answer for the four foundations of fedora.
-- Can be used for getting detailed response to any questions.
+- Generation speed was relatively slow (~1.89 tokens/second)
+- Using `ramalama serve` allowed the model to fully load and run as a local API server.
 - This was my key learning and it was good to practice some previous learnings.
 
 ![Gemma Serve Response](./assests/server-response.jpeg)
@@ -321,22 +322,52 @@ ramalama list
 
 ### Key Findings
 
-- Ollama and HuggingFace transport allows anonymous access, but OCI registeries don't.
+- Different transports behave differently: Ollama and HuggingFace allow easy, anonymous access, while OCI registries (e.g., quay.io) may require authentication.
 
-- Size and Quality are related, if the size is huge it will generate quality respons, but utilizes more RAM and time.
+- Model size directly impacts performance: Smaller models are faster and more efficient, while larger models provide better quality responses but utilizes more RAM and takes time.
 
-- Debugging with proper reasoning is a great way to learn.
+- RamaLama can automatically detect and utilize GPU acceleration via Vulkan, even without explicitly configuring CUDA, helps and simplifies setup.
 
-- The `--temp` Flag is known as Temperature control flag.
+- Debugging with proper reasoning helps in learning effectively, as trying different solutions broadens understanding and improves problem-solving skills.
 
-- Health Check Timeout Limitation can be an obstacle in loading the huge models.
+- The `--temp` flag is known as Temperature control flag, which makes the models deterministic and `ramalama serve` command runs the model as a local API server.
+
+- Health check timeouts can become a limitation for large models, as they may require more time to initialize than the default container limits allow.
 
 ---
 
 ## Conclusion
 
-- Does it makes using AI boring? Well I find it boring and cool at the same time, because I think GUI provides a more involved and interactive engagement with AI models. But making everything work from one place is also amazing.
+- Does it makes using AI boring? Well I find it boring and cool at the same time, before I use to think that GUI provides a more involved and interactive engagement with AI models. But making things work from one place is just pretty cool and amazing.
 
-- Ramalama delivers a great and the simplest way to work with AI models and get bored, but there are many who find this great way to interact with systems( I'm also becoming one now surprisingly).
+- Ramalama delivers a great and the simplest way to work with AI models and get bored, there are many developers who find command line as a great and interesting way to interact with systems and I'm also becoming one (no surprise).
 
 - And for the Outreachy Fedora Project of Developing a SLM/LLMs using the Ramalama RAG, this issue has truly helped me understand the workflow and understand how Ramalama can pull models and even serve. From the moment this issue got assigned to me I have educated myself to have a clear foundation for understanding Ramalama, especially the RED HAT DEVELOPERS channel on youtube has helped me alot in clearing my doubts. Looking forward to connect more dots in the upcoming weeks.
+
+## References
+
+- Ramalama Documentation: https://github.com/containers/ramalama/tree/main/docs
+- Fedora Project Documentation: https://docs.fedoraproject.org/
+
+- Granite Model (Ollama): https://ollama.com/library/granite
+- Merlinite Model (HuggingFace): https://huggingface.co/instructlab/merlinite-7b-lab-GGUF
+- TinyLlama Model: https://huggingface.co/TinyLlama
+- Gemma Models (Google): https://huggingface.co/google/gemma
+
+- Podman Documentation: https://podman.io/docs
+
+- Red Hat Developers YouTube Channel: https://www.youtube.com/@RedHatDevelopers
+
+
+## AI Usage Note
+
+- Claude is used to refine the structure of this documentation, and to troubleshoot some specific errors which occured while executing this task.
+
+
+## Related posts
+
+- Blog post link- https://utkarsh-blog.hashnode.dev/can-ramalama-really-make-ai-boring-let-s-find-out
+
+- Twitter post link-  https://x.com/Ub_Mishra14/status/2043638103697678451 
+
+
