@@ -106,6 +106,7 @@ ramalama info
 ramalama pull ollama://granite3.1-dense:2b
 ```
 
+**Output**
 - Successfully downloaded but took a bit time because it was of 1.46GB in size.
 
 ![Granite Pull](./assests/granite-pull.jpeg)
@@ -117,6 +118,7 @@ ramalama pull ollama://granite3.1-dense:2b
 ```bash
 ramalama run granite:2b "What are the Four Foundations of the Fedora project?"
 ```
+**Output:**
 
 ![Granite Run](./assests/granite-run.jpeg)
 
@@ -141,6 +143,8 @@ ramalama pull huggingface://instructlab/merlinite-7b-lab-GGUF/merlinite-7b-lab-Q
 - This is a heavy model, the size was 4.07GB so it took a while to download.
 - But Ramalama made it simple through a one-line command.
 
+**Output:**
+
 ![Merlinite Pull](./assests/merlinite-pull.jpeg)
 
 ### Running the Model
@@ -148,7 +152,7 @@ ramalama pull huggingface://instructlab/merlinite-7b-lab-GGUF/merlinite-7b-lab-Q
 **Command:**
 
 ```bash
-ramalama run merlinite "What is the role of RPM packaging in the Fedora project?"
+ramalama run merlinite "What are the Four Foundations of the Fedora project?"
 ```
 
 **Initial issue:**
@@ -156,18 +160,26 @@ ramalama run merlinite "What is the role of RPM packaging in the Fedora project?
 - At the run command the model went into looping, generating lots of question repeatedly instead of answering mine.
 - This hallucination was controlled by the `--temp 0` flag.
 
-![Merlinite Run](./assests/merlinite-run-looping.jpeg)
+![Merlinite Run](./assests/merlinite-loop.jpeg)
+
+**Command:**
+
+```bash
+ramalama run merlinite "What are the Four Foundations of the Fedora project?" --temp 0
+```
 
 **The `--temp` flag** makes the model fully deterministic by setting it to 0.
 
-![Merlinite Run](./assests/flag--temp-in-merlinite.jpeg)
+**Output:**
+
+![Merlinite Run](./assests/merlinite-success%20.jpeg)
 
 **Analysis:**
 
 - It was very slower than the granite:2b model due to larger model size (7B vs 2B parameters).
-- The quality of response was way too better though, it also provided links.
+- The quality of response was better though, it also provided links.
 - Needed to use `--temp 0` to make it deterministic.
-- Should be used if we have to deep dive into something.
+- This was the only model that provided the correct answer.
 
 ---
 
@@ -178,6 +190,7 @@ ramalama run merlinite "What is the role of RPM packaging in the Fedora project?
 ```bash
 ramalama pull oci://quay.io/ramalama/tinyllama
 ```
+**Output:**
 
 This pull showed two Errors:
 
@@ -202,6 +215,7 @@ ramalama pull tinyllama
 
 ramalama run tinyllama "What are the Four Foundations of the Fedora project?"
 ```
+**Output:**
 
 ![TinyLlama Run](./assests/tinyllama-pull-run.jpeg)
 
@@ -228,7 +242,7 @@ ramalama run tinyllama "What are the Four Foundations of the Fedora project?"
 ramalama run gemma3:12b "What are the Four Foundations of the Fedora project?"
 ```
 
-**Result:**
+**Output:**
 
 ```
 It showed timed out error as shown in the screenshot:
@@ -256,7 +270,7 @@ It showed timed out error as shown in the screenshot:
 ramalama --nocontainer run gemma3:12b "What are the Four Foundations of the Fedora project?"
 ```
 
-**Result:**
+**Output:**
 
 - Failed because `llama-server` was not found locally.
 - Tried to bypass but failed.
@@ -282,8 +296,7 @@ We are going to use two terminals one as server and another one as client, I hav
 ```bash
 curl http://127.0.0.1:8134/v1/chat/completions \
   -H "Content-Type: application/json" \
-  -d '{"model":"gemma3:12b","messages":[{"role":"user","content":"What are the Four Foundations of the Fedora project?"}],"max_tokens":500}' \
-  | python3 -m json.tool
+  -d '{"model":"gemma3:12b","messages":[{"role":"user","content":"What are the Four Foundations of the Fedora project?"}],"max_tokens":500}'
 ```
 
 **Result:**
